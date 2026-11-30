@@ -1,0 +1,9 @@
+.git
+.venv
+.local
+node_modules
+artifacts
+data
+playwright-report
+test-results
+**/__pycache__

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beijing Air Quality Replay</title>
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i="skip">Skip to forecasts</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/" data-i="brand">Beijing Air Quality</a>
+    <div class="field language"><label for="lang" data-i="language">Language</label>
+      <select id="lang"><option value="en">English</option><option value="hi" lang="hi">हिन्दी</option></select>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+  <section class="intro" aria-labelledby="title">
+    <p class="eyebrow" data-i="replay">Historical replay</p>
+    <h1 id="title" data-i="title">PM2.5 forecast</h1>
+    <p data-i="intro">Explore recent readings and see how a forecast changes when station data arrives late.</p>
+    <div class="filters">
+      <div class="field"><label for="station" data-i="station">Monitoring station</label><select id="station" disabled></select></div>
+      <div class="field"><label for="scenario" data-i="scenario">Replay scenario</label>
+        <select id="scenario">
+          <option value="fresh" data-i="fresh">Recent readings</option>
+          <option value="stale" data-i="stale">Stale readings</option>
+          <option value="missing" data-i="missing">Insufficient readings</option>
+        </select>
+      </div>
+    </div>
+  </section>
+  <section class="status" aria-labelledby="status-title">
+    <div>
+      <h2 id="status-title" data-i="statusTitle">Forecast status</h2>
+      <p id="state" role="status" aria-live="polite" data-i="loading">Loading replay…</p>
+    </div>
+    <dl>
+      <div><dt data-i="issue">Replay issue time</dt><dd id="issue">—</dd></div>
+      <div><dt data-i="latest">Latest reading</dt><dd id="latest">—</dd></div>
+      <div><dt data-i="age">Input age at issue</dt><dd id="age">—</dd></div>
+    </dl>
+  </section>
+  <section class="panel" aria-labelledby="forecast-title">
+    <div class="section-head"><h2 id="forecast-title" data-i="forecast">Next 24 hours</h2><span>PM2.5 · µg/m³</span></div>
+    <div id="forecast-cards" class="cards"></div>
+    <p id="interval-note"></p>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="comparison">
+      <table>
+        <caption id="comparison" data-i="comparison">Forecast and baseline comparison</caption>
+        <thead><tr><th scope="col" data-i="horizon">Horizon</th><th scope="col" data-i="target">Target time</th><th scope="col" data-i="forecastValue">Forecast</th><th scope="col" data-i="interval">Interval</th><th scope="col" data-i="persistence">Last valid reading</th><th scope="col" data-i="seasonal">Daily seasonal</th></tr></thead>
+        <tbody id="prediction-rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel" aria-labelledby="history-title">
+    <div class="section-head"><h2 id="history-title" data-i="observations">Previous 24 hours</h2><span>PM2.5 · µg/m³</span></div>
+    <canvas id="chart" width="920" height="220" aria-hidden="true"></canvas>
+    <p id="history-note"></p>
+    <details><summary data-i="showReadings">Show hourly readings</summary>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="obs-caption"><table>
+        <caption id="obs-caption" data-i="readings">Hourly station readings</caption>
+        <thead><tr><th scope="col" data-i="time">Time (Beijing)</th><th scope="col">PM2.5 (µg/m³)</th></tr></thead>
+        <tbody id="observation-rows"></tbody>
+      </table></div>
+    </details>
+  </section>
+</main>
+<footer class="wrap"><p id="source" data-i="footer">Educational environmental forecasting demo. All times are Beijing time.</p></footer>
+</body>
+</html>

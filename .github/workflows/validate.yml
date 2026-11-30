@@ -1,0 +1,58 @@
+name: Validate
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_USER: aq_test
+          POSTGRES_PASSWORD: disposable_ci
+          POSTGRES_DB: aq_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aq_test"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r requirements-ml.txt ruff==0.14.8 mypy==1.19.0 pip-audit==2.10.0
+      - run: python -m pip check
+      - run: pip-audit -r requirements-ml.txt
+      - run: ruff check .
+      - run: git show --check --oneline HEAD && python -m compileall -q aq tests tools
+      - run: mypy aq/domain.py aq/source.py aq/registry.py aq/replay.py aq/local.py
+      - run: python -m unittest discover -s tests -v
+        env:
+          AQ_TEST_POSTGRES: "1"
+          AQ_DATABASE_URL: postgresql://aq_test:disposable_ci@127.0.0.1:5432/aq_test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install --ignore-scripts --no-audit
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-failure
+          path: test-results/
+  compose:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up --build --wait --wait-timeout 180
+      - run: |
+          curl -fsS http://127.0.0.1:8000/ready
+          curl -fsS http://127.0.0.1:8000/openapi.json | jq -e '.paths | has("/api/v1/stations/{station}/forecast")'
+          curl -fsS 'http://127.0.0.1:8000/api/v1/stations/Tiantan/forecast?scenario=stale' | jq -e '.status == "fallback" and (.forecasts | length) == 3'
+      - if: failure()
+        run: docker compose logs --no-color --tail 100
+      - if: always()
+        run: docker compose down -v
