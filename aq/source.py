@@ -73,8 +73,13 @@ def read_stations(archive: ZipFile) -> dict[str, dict[datetime, Observation]]:
             if tuple(reader.fieldnames or ()) != COLUMNS:
                 raise ValueError(f"unexpected CSV header for {station}")
             for index, row in enumerate(reader):
-                at = datetime(*(int(row[key]) for key in ("year", "month", "day", "hour")),
-                              tzinfo=BEIJING).astimezone(UTC)
+                at = datetime(
+                    year=int(row["year"]),
+                    month=int(row["month"]),
+                    day=int(row["day"]),
+                    hour=int(row["hour"]),
+                    tzinfo=BEIJING,
+                ).astimezone(UTC)
                 if row["station"] != station or at != FIRST + index * HOUR or at >= END:
                     raise ValueError(f"unexpected station or event time in {name}")
                 pm, temperature, pressure, wind = [number(row[k]) for k in ("PM2.5", "TEMP", "PRES", "WSPM")]

@@ -75,6 +75,7 @@ def snapshot(
                 status, reason = "registered", "registered_version"
         if status != "fallback" and degraded:
             status, reason = "fallback", degraded
+        width: float | None
         for horizon in HORIZONS:
             persistence = history.baseline(ISSUE, horizon, "persistence")
             seasonal = history.baseline(ISSUE, horizon, "seasonal")

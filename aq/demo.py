@@ -20,7 +20,7 @@ def dataset() -> tuple[dict[str, dict[datetime, Observation]], Registry]:
         raise ValueError("demo observations and manifest provenance differ")
     if set(records["stations"]) != set(STATIONS):
         raise ValueError("demo station list differs from the UCI source contract")
-    output = {}
+    output: dict[str, dict[datetime, Observation]] = {}
     for station, values in records["stations"].items():
         output[station] = {}
         for offset, pm, temperature, pressure, wind in values:

@@ -8,7 +8,7 @@ from typing import cast
 from urllib.parse import parse_qs, urlsplit
 
 from aq.domain import STATIONS
-from aq.replay import Mode, snapshot
+from aq.replay import Mode, Snapshot, snapshot
 
 STATIC = Path(__file__).with_name("static")
 ASSETS = {
@@ -18,7 +18,9 @@ ASSETS = {
 
 
 class Preview(BaseHTTPRequestHandler):
-    store = staticmethod(snapshot)
+    @staticmethod
+    def store(station: str, scenario: Mode) -> Snapshot:
+        return snapshot(station, scenario)
 
     def send_data(self, body: bytes, media: str, status: int = HTTPStatus.OK) -> None:
         self.send_response(status)
@@ -72,7 +74,9 @@ def serve(port: int, synthetic: bool = False) -> None:
     from aq.demo import dataset, real_snapshot
 
     class LicensedReplay(Preview):
-        store = staticmethod(real_snapshot)
+        @staticmethod
+        def store(station: str, scenario: Mode) -> Snapshot:
+            return real_snapshot(station, scenario)
 
     if not synthetic:
         dataset()

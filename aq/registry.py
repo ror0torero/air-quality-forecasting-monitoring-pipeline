@@ -81,6 +81,7 @@ def load_registry(manifest_path: Path, expected: str) -> Registry:
 
 def evaluate_point(model: HorizonModel | None, history: History, issue: datetime, horizon: int, stale: bool) -> tuple[str, float, float | None]:
     desired = model.name if model and not stale else "persistence"
+    point: float | None
     if desired in LEARNED and model:
         values = [[float("nan") if v is None else v for v in history.features(issue)]]
         point = max(0.0, float(model.estimator.predict(values)[0]))
