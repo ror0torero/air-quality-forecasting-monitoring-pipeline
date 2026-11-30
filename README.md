@@ -2,7 +2,7 @@
 
 Forecast hourly PM2.5 at 12 Beijing stations at 1-, 6-, and 24-hour horizons. Students and reviewers can compare recent measurements, baseline forecasts and intervals, and see when recent data is too old for the usual forecasting method.
 
-**Status: local release candidate.** The default demo replays a licensed UCI extract with calibrated persistence/seasonal baseline options. [Measured baseline results](docs/baseline-results.md) include per-horizon errors and coverage. Learned-model comparison, Compose runtime validation, automated browser/accessibility checks, and hosted CI are release gates. See the [verification record](docs/verification.md) and [release procedure](docs/release.md).
+**Status: local release candidate.** The default demo replays a licensed UCI extract with calibrated persistence/seasonal baseline options. [Measured results](docs/model-comparison.md) compare persistence, daily seasonal, ridge regression, and histogram gradient boosting. The Docker and browser replay checks passed locally. Hosted CI, axe, and manual accessibility checks are pending. See the [verification record](docs/verification.md) and [release procedure](docs/release.md).
 
 ## Run the demo
 

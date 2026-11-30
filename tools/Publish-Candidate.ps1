@@ -1,10 +1,9 @@
 [CmdletBinding(SupportsShouldProcess)]
-param()
+param([switch]$WaitForCI)
 
 $ErrorActionPreference = 'Stop'
 $repo = 'ror0torero/air-quality-forecasting-monitoring-pipeline'
 $url = "https://github.com/$repo.git"
-$tag = 'v1.0.0-rc.2'
 
 function Invoke-Checked([string]$Command, [string[]]$Arguments) {
     $output = & $Command @Arguments
@@ -22,8 +21,9 @@ try {
         throw 'Publishing requires a clean check out of main.'
     }
     $head = Invoke-Checked 'git' @('rev-parse', 'HEAD')
-    $candidate = Invoke-Checked 'git' @('rev-list', '-n', '1', $tag)
-    if ($head -cne $candidate) { throw "$tag must point to the current commit on main." }
+    $tags = @(Invoke-Checked 'git' @('tag', '--points-at', $head, '--list', 'v1.0.0-rc.*'))
+    if ($tags.Count -ne 1) { throw 'The current commit must have exactly one v1.0.0 release candidate tag.' }
+    $tag = $tags[0]
 
     $found = & gh repo view $repo --json nameWithOwner,visibility
     if ($LASTEXITCODE -ne 0) {
@@ -41,7 +41,20 @@ try {
     $remote = Invoke-Checked 'git' @('-c','credential.helper=', '-c','credential.helper=!gh auth git-credential',
         'ls-remote',$url,'refs/heads/main')
     if ($remote -notlike "$head*") { throw 'The verified remote branch does not match the local commit.' }
-    Invoke-Checked 'gh' @('run','list','--repo',$repo,'--commit',$head,'--workflow','Validate','--limit','3')
+    if (-not $WaitForCI) {
+        Invoke-Checked 'gh' @('run','list','--repo',$repo,'--commit',$head,'--workflow','Validate','--limit','3')
+        return
+    }
+    for ($attempt = 0; $attempt -lt 12; $attempt++) {
+        $run = & gh @('run','list','--repo',$repo,'--commit',$head,'--workflow','Validate',
+            '--event','push','--limit','1','--json','databaseId','--jq','.[0].databaseId // empty')
+        if ($LASTEXITCODE -eq 0 -and $run) {
+            Invoke-Checked 'gh' @('run','watch',$run,'--repo',$repo,'--exit-status')
+            return
+        }
+        Start-Sleep -Seconds 5
+    }
+    throw 'The push was verified. The hosted Validate run has not appeared yet.'
 }
 finally {
     Pop-Location
