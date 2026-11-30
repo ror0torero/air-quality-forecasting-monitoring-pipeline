@@ -18,6 +18,7 @@ Environment: Windows 11 build 22621, Intel Family 6 Model 126 CPU, 8 logical pro
 | Workload | Result |
 |---|---|
 | Loopback standard-library preview, 18 warm-up requests, 400 measured requests, four client workers, fresh/stale/missing synthetic stations | 394.7 requests/s. p50 8.0 ms, p95 24.1 ms, p99 30.3 ms. 0 request errors. |
+| Loopback preview with bundled UCI replay, four clients, 400 requests after 18 warm-up requests | 401.3 requests/s. p50 6.7 ms, p95 26.6 ms, p99 31.2 ms. 0 errors. Python 3.12.14. |
 | PostgreSQL fixture ingest, 12 stations, 4,001 readings per station, batches of up to 1,000, one client | 48,012 inserted, 37.621 seconds, 1,276.2 inserted rows/s. All intended rows inserted. |
 | EXPLAIN ANALYZE after ANALYZE, 49 hourly rows for a station | Index scan using `observations_pkey`, four shared-buffer hits, 0.076 ms execution and 2.962 ms planning. |
 

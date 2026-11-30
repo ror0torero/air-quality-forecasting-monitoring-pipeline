@@ -36,7 +36,8 @@
     "boosting_leaves": 31,
     "boosting_learning_rate": 0.08,
     "boosting_l2": 1.0,
-    "promotion_mae_gain": 0.02
+    "promotion_mae_gain": 0.02,
+    "release_min_test_coverage": 0.85
   },
   "held_out_station": "Dingling",
   "held_station_uses_own_issue_time_history": true,
@@ -130,6 +131,8 @@
         }
       ],
       "chosen_on_validation": "persistence",
+      "registered_method": "persistence",
+      "release_gate_failures": [],
       "models": {
         "persistence": {
           "calibration_radius": 20.0,
@@ -520,6 +523,8 @@
         }
       ],
       "chosen_on_validation": "persistence",
+      "registered_method": "persistence",
+      "release_gate_failures": [],
       "models": {
         "persistence": {
           "calibration_radius": 59.0,
@@ -910,6 +915,8 @@
         }
       ],
       "chosen_on_validation": "persistence",
+      "registered_method": "persistence",
+      "release_gate_failures": [],
       "models": {
         "persistence": {
           "calibration_radius": 100.0,

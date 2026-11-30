@@ -21,6 +21,7 @@ CUTS = tuple(utc_hour(text + "T00:00:00+08:00") for text in (
 ))
 BASELINES = ("persistence", "seasonal")
 METHODS = BASELINES + ("ridge", "hist_gradient_boosting")
+MIN_TEST_COVERAGE = 0.85
 
 
 @dataclass(frozen=True)
@@ -141,7 +142,8 @@ def assess(dataset: Dataset, destination: Path, baselines_only: bool = False) ->
         "cuts_utc": [t.isoformat() for t in CUTS],
         "training_configuration": {"ridge_alpha": 10.0, "boosting_iterations": 120,
                                    "boosting_leaves": 31, "boosting_learning_rate": 0.08,
-                                   "boosting_l2": 1.0, "promotion_mae_gain": 0.02},
+                                   "boosting_l2": 1.0, "promotion_mae_gain": 0.02,
+                                   "release_min_test_coverage": MIN_TEST_COVERAGE},
         "held_out_station": HELD, "held_station_uses_own_issue_time_history": True,
         "station_rows": {station: len(rows) for station, rows in dataset.rows.items()},
         "horizons": {},
@@ -174,7 +176,8 @@ def assess(dataset: Dataset, destination: Path, baselines_only: bool = False) ->
         locked = [r for r in fitting_pool if within(r, CUTS[5], CUTS[6])]
         held = [r for r in rows if r.station == HELD and within(r, CUTS[5], CUTS[6])]
         comparisons = {}
-        manifest: dict[str, Any] = {"selected": best, "models": {}}
+        manifest: dict[str, Any] = {"models": {}}
+        candidate = None
         for method in methods:
             model = fit(method, fit_rows) if method not in BASELINES else None
             width = radius(calib, predict(method, calib, model))
@@ -184,20 +187,38 @@ def assess(dataset: Dataset, destination: Path, baselines_only: bool = False) ->
                 "held_station": breakdown(held, predict(method, held, model), width),
             }
             manifest["models"][method] = {"radius": width}
-            if method == best and model is not None:
+            if method == best:
+                candidate = model
+        served = best
+        failures = []
+        if candidate is not None:
+            baseline_test = comparisons[best_baseline]["locked"]["overall"]
+            locked_test = comparisons[best]["locked"]["overall"]
+            held_test = comparisons[best]["held_station"]["overall"]
+            if locked_test["mae"] > baseline_test["mae"]:
+                failures.append("locked_mae_exceeds_baseline")
+            if locked_test["coverage"] < MIN_TEST_COVERAGE or held_test["coverage"] < MIN_TEST_COVERAGE:
+                failures.append("interval_coverage_below_release_floor")
+            if failures:
+                served = best_baseline
+            else:
                 import skops.io
 
-                artifact = destination / f"{method}-{horizon}.skops"
-                skops.io.dump(model, artifact)
-                manifest["models"][method].update({
+                artifact = destination / f"{best}-{horizon}.skops"
+                skops.io.dump(candidate, artifact)
+                manifest["models"][best].update({
                     "filename": artifact.name, "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
                 })
+        manifest["selected"] = served
         registry[str(horizon)] = manifest
-        report["horizons"][str(horizon)] = {"eligible_n": len(rows), "final_train_n": len(fit_rows),
-                                            "rolling": rolling, "chosen_on_validation": best,
-                                            "models": comparisons}
-        print(f"{horizon}h: selected {best}, {len(locked)} locked examples, {len(held)} held-out examples", flush=True)
-    (destination / "evaluation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        report["horizons"][str(horizon)] = {
+            "eligible_n": len(rows), "final_train_n": len(fit_rows), "rolling": rolling,
+            "chosen_on_validation": best, "registered_method": served,
+            "release_gate_failures": failures, "models": comparisons,
+        }
+        print(f"{horizon}h: validation selected {best}; register {served}; "
+              f"{len(locked)} locked examples; {len(held)} held-out examples", flush=True)
+    (destination / "evaluation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
     (destination / "registry.json").write_text(json.dumps(
         {"dataset_sha256": dataset.sha256, "features": FEATURES, "horizons": registry}, indent=2
-    ) + "\n", encoding="utf-8")
+    ) + "\n", encoding="utf-8", newline="\n")

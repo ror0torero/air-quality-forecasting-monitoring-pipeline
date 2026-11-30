@@ -13,7 +13,7 @@ from aq.source import load
 
 
 def write_json(path: Path, obj: dict) -> None:
-    path.write_text(json.dumps(obj, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(obj, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
 
 
 def digest(path: Path) -> str:
@@ -43,7 +43,7 @@ def main() -> None:
     observations = args.directory / "observations.json"
     registry = args.directory / "registry.json"
     write_json(observations, {"archive_sha256": source.sha256, "issue_at": ISSUE.isoformat(), "stations": records})
-    registry.write_bytes(args.registry.read_bytes())
+    write_json(registry, raw)
     write_json(args.directory / "manifest.json",
                {"archive_sha256": source.sha256, "observations_sha256": digest(observations),
                 "registry_sha256": digest(registry)})
