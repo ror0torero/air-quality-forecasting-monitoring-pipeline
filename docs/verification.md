@@ -2,7 +2,7 @@
 
 | Check | Evidence |
 |---|---|
-| Python tests | All 12 local tests passed on Python 3.13.14. They covered issue-time feature alignment, target boundaries, calibration rank, checksum rejection, replay states, HTTP response handling and the PostgreSQL suite. |
+| Python tests | All 12 local tests passed on Python 3.13.14. A fresh local clone also passed the seven tests that need only Python. They covered issue-time feature alignment, target boundaries, calibration rank, checksum rejection, replay states, HTTP response handling and the PostgreSQL suite. |
 | PostgreSQL integration | Disposable PostgreSQL 18.6 on Windows. Verified forward upgrade with existing observations, downgrade setup, insert deduplication, backfill, concurrent job claim, lease fencing, retries, dead-letter replay, missing-model fallback, operational rollback, and database read-role permissions. |
 | Manual browser | Verified fresh, four-hour stale, and withheld scenarios. Confirmed forecast row counts, accessible readings table, skip-link focus and Hindi page language in a real browser. |
 | Automated accessibility/browser | Playwright with Chromium, axe, offline refresh, and mobile width tests are configured. Registry access prevented installation and execution here. Pending manual screen-reader and zoom checks. |

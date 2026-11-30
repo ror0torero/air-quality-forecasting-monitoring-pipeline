@@ -2,7 +2,7 @@
 
 Forecast hourly PM2.5 at 12 Beijing stations at 1-, 6-, and 24-hour horizons. Students and reviewers can compare recent measurements, baseline forecasts and intervals, and see when recent data is too old for the usual forecasting method.
 
-**Status: local release candidate.** The runnable demo replays a labeled synthetic fixture. Its intervals are illustrative. Real UCI evaluation, Compose runtime validation, automated browser/accessibility checks, and hosted CI are release gates. See the [verification record](docs/verification.md).
+**Status: local release candidate.** The runnable demo replays a labeled synthetic fixture. Its intervals are illustrative. Real UCI evaluation, Compose runtime validation, automated browser/accessibility checks, and hosted CI are release gates. See the [verification record](docs/verification.md) and [release procedure](docs/release.md).
 
 ## Run the demo
 
