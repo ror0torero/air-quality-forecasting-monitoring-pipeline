@@ -16,6 +16,7 @@ services:
     build: .
     environment:
       AQ_DATABASE_URL: postgresql://aq_owner:aq_local_only@postgres/aq
+      AQ_REPLAY_SOURCE: bundled_uci
     command: ["sh","-ec","python -m aq migrate && python -m aq demo-reader && python -m aq seed && python -m aq worker --once"]
     depends_on:
       postgres:
@@ -24,6 +25,7 @@ services:
     build: .
     environment:
       AQ_DATABASE_URL: postgresql://aq_owner:aq_local_only@postgres/aq
+      AQ_REPLAY_SOURCE: bundled_uci
     command: ["python","-m","aq","worker"]
     depends_on:
       seed:

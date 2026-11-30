@@ -11,13 +11,13 @@ const words = {
     forecastValue:"Forecast", interval:"Interval", persistence:"Last valid reading", seasonal:"Daily seasonal",
     observations:"Previous 24 hours", readings:"Hourly station readings", showReadings:"Show hourly readings",
     time:"Time (Beijing)", footer:"Educational environmental forecasting demo. All times are Beijing time.",
-    baseline_active:"Baseline forecast available.", registered_version:"Registered forecast available.",
+    baseline_active:"Baseline forecast available.", calibrated_baseline:"Calibrated baseline forecast available.", registered_version:"Registered forecast available.",
     input_stale:"Stale inputs. Showing the latest-reading fallback.",
     model_unavailable:"Model unavailable. Showing the latest-reading fallback.",
     insufficient_recent_data:"Forecast withheld. No valid reading within six hours.",
     offline:"Service unavailable. Showing a saved forecast view.", noCache:"Service unavailable. No saved forecast for this selection.",
     fixture:"Synthetic historical replay fixture. All times are Beijing time.",
-    uci:"Source: UCI Beijing Multi-Site Air Quality, CC BY 4.0. All times are Beijing time.",
+    uci:"Source: UCI Beijing Multi-Site Air Quality, CC BY 4.0. The stale and insufficient readings scenarios simulate delayed inputs. All times are Beijing time.",
     illustrative:"Illustrative intervals use fixed demo widths and have no measured coverage.",
     calibration_90:"Intervals target 90% coverage on historical calibration data. Coverage can vary over time and by station.",
     unavailable:"Prediction intervals are unavailable for this view.",
@@ -35,14 +35,14 @@ const words = {
     forecastValue:"पूर्वानुमान", interval:"अनुमानित सीमा", persistence:"आखिरी वैध माप", seasonal:"पिछले दिन का समान समय",
     observations:"पिछले 24 घंटे", readings:"स्टेशन के प्रति घंटे के माप", showReadings:"प्रति घंटे के माप दिखाएँ",
     time:"समय (बीजिंग)", footer:"शैक्षणिक पर्यावरण पूर्वानुमान डेमो। सभी समय बीजिंग के हैं।",
-    baseline_active:"आधार विधि का पूर्वानुमान उपलब्ध है।", registered_version:"पंजीकृत मॉडल का पूर्वानुमान उपलब्ध है।",
+    baseline_active:"आधार विधि का पूर्वानुमान उपलब्ध है।", calibrated_baseline:"कैलिब्रेट की गई आधार विधि का पूर्वानुमान उपलब्ध है।", registered_version:"पंजीकृत मॉडल का पूर्वानुमान उपलब्ध है।",
     input_stale:"डेटा पुराना है। आखिरी वैध माप को विकल्प के रूप में दिखाया गया है।",
     model_unavailable:"मॉडल उपलब्ध नहीं है। आखिरी वैध माप को विकल्प के रूप में दिखाया गया है।",
     insufficient_recent_data:"पूर्वानुमान रोका गया। छह घंटे के भीतर कोई वैध माप नहीं मिला।",
     offline:"सेवा उपलब्ध नहीं है। सहेजा गया पूर्वानुमान दिखाया जा रहा है।",
     noCache:"सेवा उपलब्ध नहीं है। इस चयन के लिए कोई पूर्वानुमान सहेजा नहीं गया।",
     fixture:"कृत्रिम डेटा पर चल रहा ऐतिहासिक डेमो। सभी समय बीजिंग के हैं।",
-    uci:"स्रोत: UCI Beijing Multi-Site Air Quality, CC BY 4.0। सभी समय बीजिंग के हैं।",
+    uci:"स्रोत: UCI Beijing Multi-Site Air Quality, CC BY 4.0। पुराने और अपर्याप्त माप वाले विकल्पों में डेटा की देरी का अनुकरण किया गया है। सभी समय बीजिंग के हैं।",
     illustrative:"डेमो सीमाएँ निश्चित हैं। इनके कवरेज को मापा नहीं गया है।",
     calibration_90:"ऐतिहासिक कैलिब्रेशन डेटा पर 90% कवरेज का लक्ष्य है। कवरेज समय और स्टेशन के साथ बदल सकता है।",
     unavailable:"इस दृश्य के लिए अनुमानित सीमाएँ उपलब्ध नहीं हैं।",
@@ -53,7 +53,7 @@ const words = {
 };
 
 const $ = (id) => document.getElementById(id);
-const prefix = "aq-view-v1:";
+const prefix = "aq-view-v2:";
 let language = "en";
 let active = null;
 let savedAt = null;

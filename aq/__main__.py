@@ -20,6 +20,7 @@ def main() -> None:
     commands = cli.add_subparsers(dest="command", required=True)
     preview = commands.add_parser("preview")
     preview.add_argument("--port", type=int, default=8000)
+    preview.add_argument("--synthetic", action="store_true")
     for name in ("download", "validate", "ingest"):
         command = commands.add_parser(name)
         command.add_argument("archive", type=Path, nargs="?", default=DEFAULT_DATA)
@@ -53,7 +54,7 @@ def main() -> None:
     if code == "preview":
         from aq.local import serve
 
-        serve(args.port)
+        serve(args.port, args.synthetic)
         return
     if code == "download":
         download(args.archive)
@@ -85,16 +86,19 @@ def main() -> None:
     elif code == "demo-reader":
         db.configure_demo_reader()
     elif code == "seed":
+        seed_source = os.environ.get("AQ_REPLAY_SOURCE", "synthetic_fixture")
+        if seed_source == "bundled_uci":
+            db.seed_demo_observations()
         for station in STATIONS:
             for scenario in SCENARIOS:
-                request = uuid5(NAMESPACE_URL, f"aq:{station}:{scenario}:{ISSUE}:{args.digest}")
+                request = uuid5(NAMESPACE_URL, f"aq:{seed_source}:{station}:{scenario}:{ISSUE}:{args.digest}")
                 db.enqueue(station, scenario, request, args.digest)
     elif code == "worker":
         from aq.worker import work_once
 
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
         source = os.environ.get("AQ_REPLAY_SOURCE", "synthetic_fixture")
-        if source not in ("synthetic_fixture", "uci_beijing_501"):
+        if source not in ("synthetic_fixture", "uci_beijing_501", "bundled_uci"):
             cli.error("AQ_REPLAY_SOURCE must identify an available replay source")
         root = Path(os.environ.get("AQ_REGISTRY_ROOT", "artifacts/local"))
         while True:

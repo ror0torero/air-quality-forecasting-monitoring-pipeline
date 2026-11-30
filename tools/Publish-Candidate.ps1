@@ -4,7 +4,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $repo = 'ror0torero/air-quality-forecasting-monitoring-pipeline'
 $url = "https://github.com/$repo.git"
-$tag = 'v1.0.0-rc.1'
+$tag = 'v1.0.0-rc.2'
 
 function Invoke-Checked([string]$Command, [string[]]$Arguments) {
     $output = & $Command @Arguments

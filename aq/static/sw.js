@@ -1,6 +1,6 @@
 "use strict";
 
-const cacheName = "aq-replay-shell-v1";
+const cacheName = "aq-replay-shell-v2";
 const shell = new Set(["/", "/styles.css", "/app.js"]);
 
 self.addEventListener("install", (event) => {

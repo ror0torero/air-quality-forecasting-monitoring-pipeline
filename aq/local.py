@@ -18,6 +18,8 @@ ASSETS = {
 
 
 class Preview(BaseHTTPRequestHandler):
+    store = staticmethod(snapshot)
+
     def send_data(self, body: bytes, media: str, status: int = HTTPStatus.OK) -> None:
         self.send_response(status)
         self.send_header("Content-Type", f"{media}; charset=utf-8")
@@ -59,14 +61,22 @@ class Preview(BaseHTTPRequestHandler):
         elif len(scenario) != 1 or scenario[0] not in ("fresh", "stale", "missing"):
             self.json({"detail": "Unknown scenario"}, HTTPStatus.UNPROCESSABLE_ENTITY)
         else:
-            self.json(snapshot(station, cast(Mode, scenario[0])))
+            self.json(self.store(station, cast(Mode, scenario[0])))
 
     def log_message(self, fmt: str, *args: object) -> None:
         # This preview has no request telemetry. Use FastAPI for measured service metrics.
         pass
 
 
-def serve(port: int) -> None:
-    with ThreadingHTTPServer(("127.0.0.1", port), Preview) as server:
-        print(f"Historical replay fixture at http://127.0.0.1:{port}", flush=True)
+def serve(port: int, synthetic: bool = False) -> None:
+    from aq.demo import dataset, real_snapshot
+
+    class LicensedReplay(Preview):
+        store = staticmethod(real_snapshot)
+
+    if not synthetic:
+        dataset()
+    handler = Preview if synthetic else LicensedReplay
+    with ThreadingHTTPServer(("127.0.0.1", port), handler) as server:
+        print(f"Historical replay at http://127.0.0.1:{port}", flush=True)
         server.serve_forever()

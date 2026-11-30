@@ -2,7 +2,7 @@
 
 Forecast hourly PM2.5 at 12 Beijing stations at 1-, 6-, and 24-hour horizons. Students and reviewers can compare recent measurements, baseline forecasts and intervals, and see when recent data is too old for the usual forecasting method.
 
-**Status: local release candidate.** The runnable demo replays a labeled synthetic fixture. Its intervals are illustrative. Real UCI evaluation, Compose runtime validation, automated browser/accessibility checks, and hosted CI are release gates. See the [verification record](docs/verification.md) and [release procedure](docs/release.md).
+**Status: local release candidate.** The default demo replays a licensed UCI extract with calibrated persistence/seasonal baseline options. [Measured baseline results](docs/baseline-results.md) include per-horizon errors and coverage. Learned-model comparison, Compose runtime validation, automated browser/accessibility checks, and hosted CI are release gates. See the [verification record](docs/verification.md) and [release procedure](docs/release.md).
 
 ## Run the demo
 
@@ -12,7 +12,7 @@ With Python 3.12 or 3.13, run the dependency-free preview from the repository ro
 python -m aq preview
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000). The preview uses just Python's standard library and needs no key, browser download, training, or database. The FastAPI, PostgreSQL and worker version has its own startup command:
+Open [localhost:8000](http://127.0.0.1:8000). The preview uses Python's standard library and the bundled UCI replay. Run the preview with the synthetic option to see the separate fixture. The FastAPI, PostgreSQL and worker version has its own startup command:
 
 ```powershell
 docker compose up --build --wait
@@ -22,7 +22,7 @@ Once started, [OpenAPI](http://127.0.0.1:8000/docs) describes the typed read API
 
 ## Two-minute reviewer walkthrough
 
-1. Choose **Tiantan** under **Monitoring station**. Read the simulated issue time, input age, three forecasts and baseline comparison. Forecast and observations are in µg/m³.
+1. Choose **Tiantan** under **Monitoring station**. Read the simulated issue time, input age, three forecasts and baseline comparison. Forecast and observations are in µg/m³. At the default Tiantan replay issue, the one-hour baseline is 25 µg/m³ with a calibrated interval of 5–45 µg/m³.
 2. Select **Stale readings**. The age rises to four hours and the forecasts switch to the latest-reading fallback.
 3. Select **Insufficient readings**. The dashboard states why it withheld publication and leaves the forecast table empty.
 4. Switch to **हिन्दी** from the language menu. Open the readings table to inspect a missing hour without relying on the chart.
@@ -39,9 +39,9 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m aq evaluate --out artifacts/local/run-001
 ```
 
-On macOS/Linux use `.venv/bin/python` in place of the Windows executable. If browser download succeeds where Python cannot access the internet, put the original UCI archive at `data/raw/uci-501.zip`. Use a new output directory per run. Read `evaluation.json` for the dataset digest, partition boundaries, per-model and per-station metrics, comparison sample counts and selected methods. Record the archive SHA-256 from the real run in the data card. See the [data card](docs/data-card.md) and [model card](docs/model-card.md).
+On macOS/Linux use `.venv/bin/python` in place of the Windows executable. If browser download succeeds where Python cannot access the internet, put the original UCI archive at `data/raw/uci-501.zip`. Use a new output directory per run. Read `evaluation.json` for the dataset digest, partition boundaries, per-model and per-station metrics, comparison sample counts and selected methods. Compare the generated archive SHA-256 against the verified digest in the data card. See the [data card](docs/data-card.md) and [model card](docs/model-card.md).
 
-With an empty PostgreSQL database and `AQ_DATABASE_URL` set in the operator shell, run `python -m aq migrate` then `python -m aq ingest`. For model serving, run `python -m aq register artifacts/local/run-001`, note the digest, and place that run's manifest and model files at `artifacts/local/<digest>/`. Set `AQ_REPLAY_SOURCE=uci_beijing_501` for the worker, run `python -m aq seed --digest <digest>`, and run `python -m aq worker --once`. Use `python -m uvicorn aq.api:app` with a read-only database role to view those publications. Real-data replay uses a separate database from the synthetic Compose demo.
+With an empty PostgreSQL database and `AQ_DATABASE_URL` set in the operator shell, run `python -m aq migrate` then `python -m aq ingest`. For model serving, run `python -m aq register artifacts/local/run-001`, note the digest, and place that run's manifest and model files at `artifacts/local/<digest>/`. Set `AQ_REPLAY_SOURCE=uci_beijing_501` for the worker, run `python -m aq seed --digest <digest>`, and run `python -m aq worker --once`. Use `python -m uvicorn aq.api:app` with a read-only database role to view those publications. Use a separate database for full-source replay so it does not share observations or publications with the bundled demo.
 
 ## Test and benchmark
 

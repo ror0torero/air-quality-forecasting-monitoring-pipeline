@@ -39,7 +39,10 @@ def within(example: Example, start: datetime, stop: datetime) -> bool:
     return start <= example.issue and example.target_at < stop
 
 
-def examples(dataset: Dataset, horizon: int) -> list[Example]:
+def examples(
+    dataset: Dataset, horizon: int,
+    feature_cache: dict[tuple[str, datetime], tuple[float | None, ...]],
+) -> list[Example]:
     result: list[Example] = []
     for station, rows in dataset.rows.items():
         history = History(rows)
@@ -55,7 +58,11 @@ def examples(dataset: Dataset, horizon: int) -> list[Example]:
             seasonal = history.baseline(issue, horizon, "seasonal")
             if persistence is None or seasonal is None:
                 continue
-            values = history.features(issue)
+            key = (station, issue)
+            values = feature_cache.get(key)
+            if values is None:
+                values = history.features(issue)
+                feature_cache[key] = values
             result.append(Example(station, issue, target_at, target, persistence, seasonal,
                                   values, history.pm(issue) is None or values[9] != 6))
     return result
@@ -140,8 +147,9 @@ def assess(dataset: Dataset, destination: Path, baselines_only: bool = False) ->
         "horizons": {},
     }
     registry = {}
+    feature_cache: dict[tuple[str, datetime], tuple[float | None, ...]] = {}
     for horizon in HORIZONS:
-        rows = examples(dataset, horizon)
+        rows = examples(dataset, horizon, feature_cache)
         fitting_pool = [r for r in rows if r.station != HELD]
         rolling = []
         totals = dict.fromkeys(methods, 0.0)

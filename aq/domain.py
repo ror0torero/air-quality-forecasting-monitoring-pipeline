@@ -4,7 +4,7 @@ from bisect import bisect_right
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, timezone
 from math import isfinite
-from statistics import mean
+from statistics import fmean
 from typing import Mapping
 
 HOUR = timedelta(hours=1)
@@ -63,17 +63,16 @@ class History:
         index = bisect_right(self.valid, issue)
         return self.valid[index - 1] if index else None
 
-    def lags(self, issue: datetime, choices: tuple[int, ...]) -> list[float | None]:
-        return [self.pm(issue - HOUR * lag) for lag in choices]
-
     def features(self, issue: datetime) -> tuple[float | None, ...]:
-        lag_values = self.lags(issue, (0, 1, 3, 6, 12, 24, 48))
-        six = [value for value in self.lags(issue, tuple(range(6))) if value is not None]
-        day = [value for value in self.lags(issue, tuple(range(24))) if value is not None]
+        window = [self.pm(issue - hours * HOUR) for hours in range(24)]
+        lag_values = [window[age] for age in (0, 1, 3, 6, 12)]
+        lag_values.extend((self.pm(issue - 24 * HOUR), self.pm(issue - 48 * HOUR)))
+        six = [value for value in window[:6] if value is not None]
+        day = [value for value in window if value is not None]
         local = issue.astimezone(BEIJING)
         current = self.rows.get(issue)
         return (
-            *lag_values, mean(six) if six else None, mean(day) if day else None,
+            *lag_values, fmean(six) if six else None, fmean(day) if day else None,
             len(six), len(day), local.hour, local.weekday(), local.month,
             current.temperature if current else None, current.pressure if current else None,
             current.wind_speed if current else None,

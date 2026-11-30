@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("station, fallback, no forecast, Hindi, offline refresh, and keyboard access", async ({ page, context }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", {name:"PM2.5 forecast"})).toBeVisible();
-  await expect(page.getByRole("status")).toContainText("Baseline forecast available");
+  await expect(page.getByRole("status")).toContainText("Calibrated baseline forecast available");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link",{name:"Skip to forecasts"})).toBeFocused();
   await page.keyboard.press("Enter");
@@ -34,7 +34,7 @@ test("station, fallback, no forecast, Hindi, offline refresh, and keyboard acces
 test("360px viewport fits the document and preserves the readings table", async ({ page }) => {
   await page.setViewportSize({width:360,height:800});
   await page.goto("/");
-  await expect(page.getByRole("status")).toContainText("Baseline");
+  await expect(page.getByRole("status")).toContainText("Calibrated baseline");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.getByText("Show hourly readings").click();
   await expect(page.locator("#observation-rows tr")).toHaveCount(25);

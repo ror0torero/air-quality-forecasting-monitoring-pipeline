@@ -220,7 +220,13 @@ def build_publication(job: Claim, source: str, artifacts: Path) -> Snapshot:
     visible = History({at: row for at, row in observed.rows.items() if at <= job.issue - simulated_lag * HOUR})
     registry = None
     reason = None
-    if job.digest:
+    if source == "bundled_uci":
+        from aq.demo import dataset
+
+        if job.digest is not None:
+            raise ValueError("the bundled UCI replay uses its bundled baseline manifest")
+        registry = dataset()[1]
+    elif job.digest:
         try:
             registry = load_registry(artifacts / job.digest / "registry.json", job.digest)
         except (OSError, ValueError, KeyError, ImportError):
@@ -240,3 +246,11 @@ def configure_demo_reader() -> None:
         $$""")
         conn.execute("GRANT USAGE ON SCHEMA public TO aq_reader")
         conn.execute("GRANT SELECT ON publications TO aq_reader")
+
+
+def seed_demo_observations() -> None:
+    from aq.demo import dataset
+
+    rows, _ = dataset()
+    for station, observations in rows.items():
+        ingest(station, "bundled_uci", observations.values())
