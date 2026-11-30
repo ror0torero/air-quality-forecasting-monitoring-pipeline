@@ -7,7 +7,7 @@
 | Manual browser | Verified fresh, four-hour stale, and withheld scenarios. Confirmed forecast row counts, accessible readings table, skip-link focus and Hindi page language in a real browser. |
 | Automated accessibility/browser | Isolated Edge runs against the standalone preview and Docker API verified the 360px layout, skip-link keyboard focus, station selection, stale and withheld views, Hindi, and offline refresh with the previous forecast. Hosted Playwright with axe, manual screen-reader output, and zoom checks remain pending. |
 | Compose | Compose built and reached ready through the Windows Docker CLI. Loopback checks verified app health, readiness, OpenAPI, all 12 stations, real replay, stale fallback, withholding, and Prometheus metrics. Docker restart checks remain pending. |
-| GitHub | Local Git history and the release candidate tag are verified. The private push and hosted CI are pending. |
+| GitHub | The private push of v1.0.0-rc.3 is verified. Its hosted Compose job passed. The hosted dependency audit flagged the previous AnyIO, Starlette, idna, and OpenTelemetry API versions. This candidate upgrades those packages and their compatibility pins. A hosted run on the new candidate remains pending. |
 | Real-data ML | The UCI archive and its 420,768 rows were verified. The four-method comparison used three rolling validation folds, independent calibration, a locked chronological test, and a held-out Dingling station. Baselines reproduced exactly within the full comparison. The registry digest and learned-artifact loading were verified. The [model comparison](model-comparison.md) documents why all horizons kept persistence. |
 | Deploy | No public or staging deployment was authorized. |
 

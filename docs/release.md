@@ -1,6 +1,6 @@
 # Release procedure
 
-The Windows release candidate is tagged locally as `v1.0.0-rc.3`. Run these commands in an ordinary PowerShell session with GitHub CLI open to the intended account:
+The Windows release candidate is tagged locally as `v1.0.0-rc.4`. Run these commands in an ordinary PowerShell session with GitHub CLI open to the intended account:
 
 ```powershell
 gh auth login --hostname github.com --git-protocol https --web

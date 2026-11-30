@@ -46,10 +46,10 @@ try {
         return
     }
     for ($attempt = 0; $attempt -lt 12; $attempt++) {
-        $run = & gh @('run','list','--repo',$repo,'--commit',$head,'--workflow','Validate',
-            '--event','push','--limit','1','--json','databaseId','--jq','.[0].databaseId // empty')
-        if ($LASTEXITCODE -eq 0 -and $run) {
-            Invoke-Checked 'gh' @('run','watch',$run,'--repo',$repo,'--exit-status')
+        $runUrl = & gh @('run','list','--repo',$repo,'--commit',$head,'--workflow','Validate',
+            '--event','push','--limit','1','--json','url','--jq','.[0].url // empty')
+        if ($LASTEXITCODE -eq 0 -and $runUrl -match '/actions/runs/([0-9]+)$') {
+            Invoke-Checked 'gh' @('run','watch',$Matches[1],'--repo',$repo,'--exit-status')
             return
         }
         Start-Sleep -Seconds 5
